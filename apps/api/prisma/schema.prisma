@@ -36,17 +36,54 @@ model User {
   email             String?      @unique
   phone             String?      @unique
   fullName          String
+  passwordHash      String       @default("")
+  address           String?
+  profileImageUrl   String?
   preferredLocale   String       @default("en")
   systemRole        SystemRole   @default(USER)
   isActive          Boolean      @default(true)
+  emailVerified     Boolean      @default(false)
+  phoneVerified     Boolean      @default(false)
+  lastLoginAt       DateTime?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
   memberships       Membership[]
+  sessions          Session[]
+  resetTokens       PasswordResetToken[]
   auditLogs         AuditLog[]   @relation("AuditActor")
 
   @@index([email])
   @@index([phone])
+}
+
+model Session {
+  id          String    @id @default(uuid())
+  userId      String
+  tokenHash   String    @unique
+  userAgent   String?
+  ipAddress   String?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id          String    @id @default(uuid())
+  userId      String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
 }
 
 model Organization {
