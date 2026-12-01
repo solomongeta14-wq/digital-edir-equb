@@ -4,9 +4,14 @@ import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { requestIdMiddleware } from './middleware/request-id.js';
 import { requestLoggerMiddleware } from './middleware/request-logger.js';
 import { applySecurityMiddleware } from './middleware/security.js';
-import { apiRouter } from './routes/index.js';
+import { createApiRouter } from './routes/index.js';
+import { AuthService } from './services/auth.service.js';
 
-export function createApp(): Express {
+export interface AppDependencies {
+  authService?: AuthService;
+}
+
+export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
 
   app.use(requestIdMiddleware);
@@ -16,7 +21,7 @@ export function createApp(): Express {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-  app.use(env.API_PREFIX, apiRouter);
+  app.use(env.API_PREFIX, createApiRouter(deps.authService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
