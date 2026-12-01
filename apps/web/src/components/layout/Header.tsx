@@ -36,6 +36,12 @@ export function Header({ locale: propLocale, onLocaleChange }: HeaderProps) {
           >
             {t.navHome}
           </Link>
+          <Link
+            href="/organizations"
+            className="rounded-md px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            {t.navOrganizations}
+          </Link>
 
           {user ? (
             <>
