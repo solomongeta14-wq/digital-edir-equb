@@ -1,6 +1,8 @@
 import type {
   AdminUpdateUserStatusInput,
+  AnnouncementView,
   ApiResponse,
+  AuditLogView,
   AuthResult,
   AuthSessionInfo,
   AuthTokens,
@@ -9,37 +11,61 @@ import type {
   CompleteEqubPayoutInput,
   ConductLotteryInput,
   ContributionObligationView,
+  CreateAnnouncementInput,
+  CreateEdirEventInput,
   CreateEqubCycleInput,
+  CreateHouseholdInput,
   CreateInvitationInput,
+  CreateLedgerEntryInput,
+  CreateMeetingInput,
   CreateOrganizationInput,
+  CreatePaymentIntentInput,
+  CreatePlatformTicketInput,
   CreateSupportRequestInput,
+  DistributeAssistanceInput,
+  EdirAdminOverview,
   EdirEventView,
+  EdirSupportRequestAdminView,
   EqubAdminOverview,
   EqubCycleView,
   EqubLotteryDrawView,
   EqubPaymentVerificationItem,
   EqubPayoutView,
+  FinanceReconciliationSummary,
   ForgotPasswordInput,
+  HouseholdView,
   JoinRequestView,
+  LedgerEntryView,
   LoginInput,
+  MeetingRecordView,
   MemberDashboardSummary,
   MemberNotificationView,
+  NotificationPreferencesView,
   OrganizationDetail,
   OrganizationInvitationView,
   OrganizationMemberView,
+  OrganizationReportSummary,
   OrganizationSummary,
+  OrganizationVerificationView,
   PaginationMeta,
+  PaymentIntentView,
   PaymentReceiptView,
   PaymentTransactionView,
+  PlatformSupportTicketView,
   RegisterInput,
   ResetPasswordInput,
+  ReverseLedgerEntryInput,
   ReviewJoinRequestInput,
+  ReviewOrgVerificationInput,
+  ReviewSupportRequestInput,
   SubmitPaymentEvidenceInput,
+  SuperAdminOverview,
   SupportRequestView,
   SystemHealthStatus,
   SystemModuleDescriptor,
   UpdateMembershipRoleInput,
   UpdateOrganizationInput,
+  UpdatePlatformTicketInput,
   UpdateProfileInput,
   VerifyPaymentInput,
 } from '@equb-edir/shared';
@@ -580,4 +606,238 @@ export async function completeEqubPayout(
     accessToken,
     body: JSON.stringify(input),
   });
+}
+
+// Module 6: Edir Admin
+export async function fetchEdirAdminOverview(
+  accessToken: string,
+  orgId: string,
+): Promise<EdirAdminOverview> {
+  return apiRequest<EdirAdminOverview>(`/edir/${orgId}/overview`, { accessToken });
+}
+
+export async function fetchEdirHouseholds(
+  accessToken: string,
+  orgId: string,
+): Promise<HouseholdView[]> {
+  return apiRequest<HouseholdView[]>(`/edir/${orgId}/households`, { accessToken });
+}
+
+export async function createEdirHousehold(
+  accessToken: string,
+  orgId: string,
+  input: CreateHouseholdInput,
+): Promise<HouseholdView> {
+  return apiRequest<HouseholdView>(`/edir/${orgId}/households`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function createEdirEvent(
+  accessToken: string,
+  orgId: string,
+  input: CreateEdirEventInput,
+): Promise<EdirEventView> {
+  return apiRequest<EdirEventView>(`/edir/${orgId}/events`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchEdirSupportRequests(
+  accessToken: string,
+  orgId: string,
+): Promise<EdirSupportRequestAdminView[]> {
+  return apiRequest<EdirSupportRequestAdminView[]>(`/edir/${orgId}/support-requests`, {
+    accessToken,
+  });
+}
+
+export async function reviewEdirSupportRequest(
+  accessToken: string,
+  orgId: string,
+  requestId: string,
+  input: ReviewSupportRequestInput,
+): Promise<EdirSupportRequestAdminView> {
+  return apiRequest<EdirSupportRequestAdminView>(`/edir/${orgId}/support-requests/${requestId}`, {
+    method: 'PATCH',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function distributeEdirAssistance(
+  accessToken: string,
+  orgId: string,
+  requestId: string,
+  input: DistributeAssistanceInput,
+): Promise<EdirSupportRequestAdminView> {
+  return apiRequest<EdirSupportRequestAdminView>(
+    `/edir/${orgId}/support-requests/${requestId}/distribute`,
+    {
+      method: 'POST',
+      accessToken,
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+// Module 7: Finance
+export async function fetchFinanceLedger(
+  accessToken: string,
+  orgId: string,
+): Promise<LedgerEntryView[]> {
+  return apiRequest<LedgerEntryView[]>(`/finance/${orgId}/ledger`, { accessToken });
+}
+
+export async function createFinanceEntry(
+  accessToken: string,
+  orgId: string,
+  input: CreateLedgerEntryInput,
+): Promise<LedgerEntryView> {
+  return apiRequest<LedgerEntryView>(`/finance/${orgId}/entries`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function reverseFinanceEntry(
+  accessToken: string,
+  orgId: string,
+  entryId: string,
+  input: ReverseLedgerEntryInput,
+): Promise<LedgerEntryView> {
+  return apiRequest<LedgerEntryView>(`/finance/${orgId}/entries/${entryId}/reverse`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchFinanceReconciliation(
+  accessToken: string,
+  orgId: string,
+): Promise<FinanceReconciliationSummary> {
+  return apiRequest<FinanceReconciliationSummary>(`/finance/${orgId}/reconciliation`, {
+    accessToken,
+  });
+}
+
+// Module 8: Communication
+export async function fetchAnnouncements(
+  accessToken: string,
+  orgId: string,
+): Promise<AnnouncementView[]> {
+  return apiRequest<AnnouncementView[]>(`/communication/${orgId}/announcements`, { accessToken });
+}
+
+export async function publishAnnouncement(
+  accessToken: string,
+  orgId: string,
+  input: CreateAnnouncementInput,
+): Promise<AnnouncementView> {
+  return apiRequest<AnnouncementView>(`/communication/${orgId}/announcements`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchMeetings(
+  accessToken: string,
+  orgId: string,
+): Promise<MeetingRecordView[]> {
+  return apiRequest<MeetingRecordView[]>(`/communication/${orgId}/meetings`, { accessToken });
+}
+
+export async function createMeeting(
+  accessToken: string,
+  orgId: string,
+  input: CreateMeetingInput,
+): Promise<MeetingRecordView> {
+  return apiRequest<MeetingRecordView>(`/communication/${orgId}/meetings`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+// Module 9: Payment Intents
+export async function createPaymentIntent(
+  accessToken: string,
+  input: CreatePaymentIntentInput,
+): Promise<PaymentIntentView> {
+  return apiRequest<PaymentIntentView>('/payments/intents', {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+// Module 10: Reports
+export async function fetchOrganizationReportSummary(
+  accessToken: string,
+  orgId: string,
+): Promise<OrganizationReportSummary> {
+  return apiRequest<OrganizationReportSummary>(`/reports/${orgId}/summary`, { accessToken });
+}
+
+// Module 11: Super Admin
+export async function fetchSuperAdminOverview(accessToken: string): Promise<SuperAdminOverview> {
+  return apiRequest<SuperAdminOverview>('/admin/overview', { accessToken });
+}
+
+export async function fetchOrgVerifications(
+  accessToken: string,
+): Promise<OrganizationVerificationView[]> {
+  return apiRequest<OrganizationVerificationView[]>('/admin/verifications', { accessToken });
+}
+
+export async function reviewOrgVerification(
+  accessToken: string,
+  verificationId: string,
+  input: ReviewOrgVerificationInput,
+): Promise<OrganizationVerificationView> {
+  return apiRequest<OrganizationVerificationView>(`/admin/verifications/${verificationId}`, {
+    method: 'PATCH',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchPlatformTickets(
+  accessToken: string,
+): Promise<PlatformSupportTicketView[]> {
+  return apiRequest<PlatformSupportTicketView[]>('/admin/tickets', { accessToken });
+}
+
+export async function createPlatformTicket(
+  accessToken: string,
+  input: CreatePlatformTicketInput,
+): Promise<PlatformSupportTicketView> {
+  return apiRequest<PlatformSupportTicketView>('/admin/tickets', {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updatePlatformTicket(
+  accessToken: string,
+  ticketId: string,
+  input: UpdatePlatformTicketInput,
+): Promise<PlatformSupportTicketView> {
+  return apiRequest<PlatformSupportTicketView>(`/admin/tickets/${ticketId}`, {
+    method: 'PATCH',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchAuditLogs(accessToken: string): Promise<AuditLogView[]> {
+  return apiRequest<AuditLogView[]>('/admin/audit-logs', { accessToken });
 }
