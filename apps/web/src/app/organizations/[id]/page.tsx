@@ -155,6 +155,11 @@ export default function OrganizationDetailPage() {
                   {org.description ?? 'No description provided'} · {org.location ?? 'Ethiopia'}
                 </p>
               </div>
+              {user && org.myStatus === 'ACTIVE' && org.type === 'EQUB' && (org.myRole === 'ADMIN' || org.myRole === 'TREASURER') ? (
+                <Button type="button" onClick={() => router.push(`/equb/${org.id}`)}>
+                  Equb Admin Console
+                </Button>
+              ) : null}
               {user && org.myStatus === 'ACTIVE' && org.allowSelfLeave ? (
                 <Button type="button" variant="secondary" onClick={() => void handleLeave()}>
                   Leave Organization
