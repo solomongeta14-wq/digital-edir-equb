@@ -58,12 +58,20 @@ export function Header({ locale: propLocale, onLocaleChange }: HeaderProps) {
                 {t.navProfile}
               </Link>
               {user.systemRole === SystemRole.SUPER_ADMIN ? (
-                <Link
-                  href="/admin/users"
-                  className="rounded-md px-2 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50"
-                >
-                  {t.navAdminUsers}
-                </Link>
+                <>
+                  <Link
+                    href="/admin"
+                    className="rounded-md px-2 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50"
+                  >
+                    Governance
+                  </Link>
+                  <Link
+                    href="/admin/users"
+                    className="rounded-md px-2 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50"
+                  >
+                    {t.navAdminUsers}
+                  </Link>
+                </>
               ) : null}
               <button
                 type="button"
