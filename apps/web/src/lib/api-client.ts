@@ -6,11 +6,18 @@ import type {
   AuthTokens,
   AuthUser,
   ChangePasswordInput,
+  CompleteEqubPayoutInput,
+  ConductLotteryInput,
   ContributionObligationView,
+  CreateEqubCycleInput,
   CreateInvitationInput,
   CreateOrganizationInput,
   CreateSupportRequestInput,
   EdirEventView,
+  EqubAdminOverview,
+  EqubCycleView,
+  EqubLotteryDrawView,
+  EqubPaymentVerificationItem,
   EqubPayoutView,
   ForgotPasswordInput,
   JoinRequestView,
@@ -34,6 +41,7 @@ import type {
   UpdateMembershipRoleInput,
   UpdateOrganizationInput,
   UpdateProfileInput,
+  VerifyPaymentInput,
 } from '@equb-edir/shared';
 import { webEnv } from './env';
 
@@ -486,5 +494,90 @@ export async function markAllNotificationsRead(accessToken: string): Promise<voi
   await apiRequest<{ readAll: boolean }>('/member/notifications/read-all', {
     method: 'POST',
     accessToken,
+  });
+}
+
+export async function fetchEqubAdminOverview(
+  accessToken: string,
+  orgId: string,
+): Promise<EqubAdminOverview> {
+  return apiRequest<EqubAdminOverview>(`/equb/${orgId}/overview`, { accessToken });
+}
+
+export async function fetchEqubCycles(
+  accessToken: string,
+  orgId: string,
+): Promise<EqubCycleView[]> {
+  return apiRequest<EqubCycleView[]>(`/equb/${orgId}/cycles`, { accessToken });
+}
+
+export async function createEqubCycle(
+  accessToken: string,
+  orgId: string,
+  input: CreateEqubCycleInput,
+): Promise<EqubCycleView> {
+  return apiRequest<EqubCycleView>(`/equb/${orgId}/cycles`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchEqubVerifications(
+  accessToken: string,
+  orgId: string,
+): Promise<EqubPaymentVerificationItem[]> {
+  return apiRequest<EqubPaymentVerificationItem[]>(`/equb/${orgId}/verifications`, { accessToken });
+}
+
+export async function verifyEqubPayment(
+  accessToken: string,
+  orgId: string,
+  paymentId: string,
+  input: VerifyPaymentInput,
+): Promise<void> {
+  await apiRequest<{ verified: boolean }>(`/equb/${orgId}/verifications/${paymentId}`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchEqubLotteryDraws(
+  accessToken: string,
+  orgId: string,
+): Promise<EqubLotteryDrawView[]> {
+  return apiRequest<EqubLotteryDrawView[]>(`/equb/${orgId}/lottery`, { accessToken });
+}
+
+export async function conductEqubLotteryDraw(
+  accessToken: string,
+  orgId: string,
+  input: ConductLotteryInput,
+): Promise<{ draw: EqubLotteryDrawView; payout: EqubPayoutView }> {
+  return apiRequest(`/equb/${orgId}/lottery/draw`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchEqubPayouts(
+  accessToken: string,
+  orgId: string,
+): Promise<EqubPayoutView[]> {
+  return apiRequest<EqubPayoutView[]>(`/equb/${orgId}/payouts`, { accessToken });
+}
+
+export async function completeEqubPayout(
+  accessToken: string,
+  orgId: string,
+  payoutId: string,
+  input: CompleteEqubPayoutInput,
+): Promise<EqubPayoutView> {
+  return apiRequest<EqubPayoutView>(`/equb/${orgId}/payouts/${payoutId}/complete`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
   });
 }
