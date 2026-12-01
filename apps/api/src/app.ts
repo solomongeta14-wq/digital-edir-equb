@@ -6,11 +6,13 @@ import { requestLoggerMiddleware } from './middleware/request-logger.js';
 import { applySecurityMiddleware } from './middleware/security.js';
 import { createApiRouter } from './routes/index.js';
 import { AuthService } from './services/auth.service.js';
+import { MemberService } from './services/member.service.js';
 import { OrganizationService } from './services/organization.service.js';
 
 export interface AppDependencies {
   authService?: AuthService;
   organizationService?: OrganizationService;
+  memberService?: MemberService;
 }
 
 export function createApp(deps: AppDependencies = {}): Express {
