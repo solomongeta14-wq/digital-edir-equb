@@ -16,6 +16,18 @@ export interface FoundationMessages {
   modulePlanned: string;
   retryButton: string;
   footerCopyright: string;
+  navHome: string;
+  navLogin: string;
+  navRegister: string;
+  navProfile: string;
+  navAdminUsers: string;
+  navLogout: string;
+  loginTitle: string;
+  registerTitle: string;
+  forgotPasswordTitle: string;
+  profileTitle: string;
+  sessionsTitle: string;
+  adminUsersTitle: string;
 }
 
 const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
@@ -36,6 +48,18 @@ const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
     modulePlanned: 'Planned',
     retryButton: 'Retry Connection',
     footerCopyright: 'Digital Equb & Edir Management System. Built for reliability and trust.',
+    navHome: 'Home',
+    navLogin: 'Sign In',
+    navRegister: 'Register',
+    navProfile: 'Profile',
+    navAdminUsers: 'Users',
+    navLogout: 'Sign Out',
+    loginTitle: 'Sign in to your account',
+    registerTitle: 'Create your Equb & Edir account',
+    forgotPasswordTitle: 'Reset your password',
+    profileTitle: 'Profile & Security Settings',
+    sessionsTitle: 'Active Sessions',
+    adminUsersTitle: 'User Directory (Super Admin)',
   },
   am: {
     brandName: 'ዲጂታል እቁብ እና እድር',
@@ -54,6 +78,18 @@ const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
     modulePlanned: 'የታቀደ',
     retryButton: 'እንደገና ሞክር',
     footerCopyright: 'ዲጂታል እቁብ እና እድር አስተዳደር ስርዓት። ለታማኝነት እና ለቀላል አጠቃቀም የተዘጋጀ።',
+    navHome: 'መነሻ',
+    navLogin: 'ግባ',
+    navRegister: 'ተመዝገብ',
+    navProfile: 'መገለጫ',
+    navAdminUsers: 'ተጠቃሚዎች',
+    navLogout: 'ውጣ',
+    loginTitle: 'ወደ መለያዎ ይግቡ',
+    registerTitle: 'አዲስ መለያ ይፍጠሩ',
+    forgotPasswordTitle: 'የይለፍ ቃል ዳግም ያስጀምሩ',
+    profileTitle: 'የግል መገለጫ እና ደህንነት',
+    sessionsTitle: 'ንቁ መግቢያዎች',
+    adminUsersTitle: 'የተጠቃሚዎች ዝርዝር',
   },
 };
 
