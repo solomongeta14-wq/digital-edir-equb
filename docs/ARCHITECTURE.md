@@ -26,3 +26,8 @@
   - `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`
   - `PATCH /users/me`, `POST /users/me/change-password`, `GET /users/me/sessions`, `DELETE /users/me/sessions/:id`
   - `GET /users`, `PATCH /users/:id/status` (`SUPER_ADMIN` only)
+
+## 5. Module 3: Organization Management
+- **Multi-Tenant Equb & Edir Groups**: Public discovery (`GET /organizations/discover`), personal memberships (`GET /organizations/mine`), private group access protection, and versioned rules (`rulesVersion`).
+- **Invitations & Join Requests**: Expiring, usage-capped invitation codes (`POST /organizations/:id/invitations`, `POST /organizations/join-by-code`) and admin-reviewed join requests (`POST /organizations/:id/join-requests`, `PATCH /organizations/:id/join-requests/:requestId`).
+- **Privacy & Safeguards**: Non-admin members cannot view other members' private email/phone fields; the last active administrator cannot be demoted or leave without assigning another admin.
