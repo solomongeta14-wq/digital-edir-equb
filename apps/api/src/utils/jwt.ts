@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { SystemRole } from '@equb-edir/shared';
 import { env } from '../config/env.js';
@@ -19,6 +19,7 @@ export interface RefreshTokenPayload {
 export function signAccessToken(payload: Omit<AccessTokenPayload, 'type'>): string {
   return jwt.sign({ ...payload, type: 'access' }, env.JWT_ACCESS_SECRET, {
     expiresIn: env.JWT_ACCESS_EXPIRES_IN_SECONDS,
+    jwtid: randomUUID(),
   });
 }
 
@@ -33,6 +34,7 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
 export function signRefreshToken(payload: Omit<RefreshTokenPayload, 'type'>): string {
   return jwt.sign({ ...payload, type: 'refresh' }, env.JWT_REFRESH_SECRET, {
     expiresIn: `${env.JWT_REFRESH_EXPIRES_IN_DAYS}d`,
+    jwtid: randomUUID(),
   });
 }
 
