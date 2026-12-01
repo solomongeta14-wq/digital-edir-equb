@@ -31,6 +31,12 @@ enum MembershipStatus {
   LEFT
 }
 
+enum JoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id                String       @id @default(uuid())
   email             String?      @unique
@@ -51,6 +57,7 @@ model User {
   memberships       Membership[]
   sessions          Session[]
   resetTokens       PasswordResetToken[]
+  joinRequests      JoinRequest[]
   auditLogs         AuditLog[]   @relation("AuditActor")
 
   @@index([email])
@@ -87,22 +94,68 @@ model PasswordResetToken {
 }
 
 model Organization {
-  id                String           @id @default(uuid())
-  name              String
-  slug              String           @unique
-  type              OrganizationType
-  description       String?
-  currency          String           @default("ETB")
-  isPublic          Boolean          @default(false)
-  isActive          Boolean          @default(true)
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
+  id                    String                   @id @default(uuid())
+  name                  String
+  slug                  String                   @unique
+  type                  OrganizationType
+  description           String?
+  location              String?
+  contactEmail          String?
+  contactPhone          String?
+  currency              String                   @default("ETB")
+  isPublic              Boolean                  @default(false)
+  isActive              Boolean                  @default(true)
+  contributionAmount    Float?
+  contributionFrequency String?
+  rulesSummary          String?
+  rulesVersion          Int                      @default(1)
+  allowSelfLeave        Boolean                  @default(true)
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
 
-  memberships       Membership[]
-  auditLogs         AuditLog[]
+  memberships           Membership[]
+  invitations           OrganizationInvitation[]
+  joinRequests          JoinRequest[]
+  auditLogs             AuditLog[]
 
   @@index([type])
   @@index([slug])
+}
+
+model OrganizationInvitation {
+  id              String           @id @default(uuid())
+  organizationId  String
+  code            String           @unique
+  role            OrganizationRole @default(MEMBER)
+  createdById     String
+  maxUses         Int              @default(10)
+  usedCount       Int              @default(0)
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  createdAt       DateTime         @default(now())
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([code])
+}
+
+model JoinRequest {
+  id              String            @id @default(uuid())
+  organizationId  String
+  userId          String
+  message         String?
+  status          JoinRequestStatus @default(PENDING)
+  reviewedById    String?
+  reviewNote      String?
+  createdAt       DateTime          @default(now())
+  reviewedAt      DateTime?
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([userId, status])
 }
 
 model Membership {
