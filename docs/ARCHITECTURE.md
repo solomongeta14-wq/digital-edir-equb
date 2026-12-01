@@ -17,3 +17,12 @@
 - Uniform response envelope:
   - Success: `{ success: true, data, meta?, message?, timestamp }`
   - Error: `{ success: false, error: { code, message, details? }, requestId?, timestamp }`
+
+## 4. Module 2: Authentication & User Management
+- **Authentication**: Email or Ethiopian phone + bcrypt-hashed password, issuing short-lived JWT access tokens (`15m`) and rotating refresh tokens (`7d`) backed by `Session` records.
+- **Reuse Detection**: Presenting a previously rotated or revoked refresh token immediately revokes all active sessions for that user.
+- **Endpoints (`/api/v1/auth` & `/api/v1/users`)**:
+  - `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`
+  - `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`
+  - `PATCH /users/me`, `POST /users/me/change-password`, `GET /users/me/sessions`, `DELETE /users/me/sessions/:id`
+  - `GET /users`, `PATCH /users/:id/status` (`SUPER_ADMIN` only)
