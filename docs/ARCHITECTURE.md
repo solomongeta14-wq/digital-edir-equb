@@ -36,3 +36,8 @@
 - **Personal Portal (`/api/v1/member`)**: Aggregates active/pending memberships, outstanding obligations by organization and currency, published Equb payouts, member-visible Edir events, recent transactions, and unread notifications.
 - **Payment Evidence & Receipts**: Members submit payment evidence with duplicate-reference conflict detection (`409 CONFLICT`), cannot alter `CONFIRMED`/`WAIVED` obligations, and can open receipts only for their own `CONFIRMED` payments.
 - **Edir Privacy**: Support requests are scoped strictly to the submitting member (`userId`) and never exposed to other members.
+
+## 7. Module 5: Equb Administration
+- **Scoped Equb Admin Console (`/api/v1/equb/:orgId`)**: Enforces `ADMIN`/`TREASURER` RBAC (`ORG_UPDATE`, `FINANCE_VERIFY_PAYMENT`, `EQUB_MANAGE_LOTTERY`).
+- **Cycles & Obligations**: Creates numbered cycles and generates one `ContributionObligation` per active member with unique `(cycleId, userId)` protection.
+- **Verification & Auditable Lottery**: Approves/rejects payment submissions (mandatory rejection reason, receipt generation on confirm) and runs cryptographically uniform lottery draws (`crypto.randomInt`) recording eligible snapshots, operator, witnesses, and published payouts without duplicate cycle posting.
