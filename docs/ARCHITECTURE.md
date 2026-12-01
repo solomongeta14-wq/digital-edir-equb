@@ -41,3 +41,12 @@
 - **Scoped Equb Admin Console (`/api/v1/equb/:orgId`)**: Enforces `ADMIN`/`TREASURER` RBAC (`ORG_UPDATE`, `FINANCE_VERIFY_PAYMENT`, `EQUB_MANAGE_LOTTERY`).
 - **Cycles & Obligations**: Creates numbered cycles and generates one `ContributionObligation` per active member with unique `(cycleId, userId)` protection.
 - **Verification & Auditable Lottery**: Approves/rejects payment submissions (mandatory rejection reason, receipt generation on confirm) and runs cryptographically uniform lottery draws (`crypto.randomInt`) recording eligible snapshots, operator, witnesses, and published payouts without duplicate cycle posting.
+
+## 8. Modules 6–12: Edir, Finance, Communication, Webhooks, Reports, Super Admin & Deployment
+- **Module 6 (Edir Admin `/api/v1/edir/:orgId`)**: Household registration, community events, and support request review/distribution with anti-double-distribution guards (`409 CONFLICT`).
+- **Module 7 (Treasurer & Finance `/api/v1/finance/:orgId`)**: Immutable `LedgerTransaction` entries (`Decimal(14,2)`), idempotency keys, linked `REVERSAL` entries with mandatory reason, and reconciliation math.
+- **Module 8 (Secretary & Communication `/api/v1/communication/:orgId`)**: Audience-scoped announcements (`ALL_MEMBERS` vs `LEADERSHIP_ONLY`) and meeting minutes.
+- **Module 9 (Payment Integration `/api/v1/payments`)**: Payment intent lifecycle, HMAC-SHA256 webhook verification with replay protection, and user notification preferences.
+- **Module 10 (Reports `/api/v1/reports/:orgId`)**: Financial summary and audit-logged CSV ledger export.
+- **Module 11 (Super Admin `/api/v1/admin`)**: Organization verification workflow, support tickets, and platform audit trail.
+- **Module 12 (Deployment)**: Multi-stage Dockerfiles (`Dockerfile.api`, `Dockerfile.web`), `docker-compose.prod.yml`, and `docs/DEPLOYMENT.md`.
