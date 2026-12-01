@@ -61,7 +61,7 @@ export function createUsersRouter(authService: AuthService): Router {
     validateRequest({ params: uuidParamSchema }),
     async (req, res, next) => {
       try {
-        await authService.revokeSession(req.user!.id, req.params.id!);
+        await authService.revokeSession(req.user!.id, String(req.params.id));
         sendSuccess(res, { revoked: true });
       } catch (err) {
         next(err);
@@ -91,7 +91,7 @@ export function createUsersRouter(authService: AuthService): Router {
       try {
         const updated = await authService.adminUpdateUserStatus(
           req.user!.id,
-          req.params.id!,
+          String(req.params.id),
           req.body,
         );
         sendSuccess(res, updated, 200, { message: 'User status updated' });
