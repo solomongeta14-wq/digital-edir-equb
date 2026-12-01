@@ -6,9 +6,11 @@ import { requestLoggerMiddleware } from './middleware/request-logger.js';
 import { applySecurityMiddleware } from './middleware/security.js';
 import { createApiRouter } from './routes/index.js';
 import { AuthService } from './services/auth.service.js';
+import { OrganizationService } from './services/organization.service.js';
 
 export interface AppDependencies {
   authService?: AuthService;
+  organizationService?: OrganizationService;
 }
 
 export function createApp(deps: AppDependencies = {}): Express {
@@ -21,7 +23,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-  app.use(env.API_PREFIX, createApiRouter(deps.authService));
+  app.use(env.API_PREFIX, createApiRouter(deps));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
