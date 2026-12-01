@@ -60,7 +60,7 @@ npm test
 1. **Project Foundation** *(Active)*
 2. **Authentication and User Management** *(Active)*
 3. **Organization Management** *(Active)*
-4. Member Dashboard
+4. **Member Dashboard** *(Active)*
 5. Equb Administration
 6. Edir Administration
 7. Treasurer and Finance
