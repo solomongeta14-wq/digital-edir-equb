@@ -31,41 +31,208 @@ enum MembershipStatus {
   LEFT
 }
 
+enum JoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ContributionStatus {
+  PENDING
+  SUBMITTED
+  CONFIRMED
+  REJECTED
+  LATE
+  WAIVED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  TELEBIRR
+  CBE_BIRR
+  CASH
+  OTHER
+}
+
+enum EdirEventType {
+  MEETING
+  FUNERAL
+  EMERGENCY
+  ANNOUNCEMENT
+}
+
+enum RsvpStatus {
+  GOING
+  VOLUNTEER
+  NOT_GOING
+}
+
+enum SupportRequestCategory {
+  FUNERAL
+  EMERGENCY
+  MEDICAL
+  OTHER
+}
+
+enum SupportRequestStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  CLOSED
+}
+
+enum NotificationCategory {
+  DUE_DATE
+  PAYMENT
+  PAYOUT
+  EVENT
+  MEMBERSHIP
+}
+
 model User {
   id                String       @id @default(uuid())
   email             String?      @unique
   phone             String?      @unique
   fullName          String
+  passwordHash      String       @default("")
+  address           String?
+  profileImageUrl   String?
   preferredLocale   String       @default("en")
   systemRole        SystemRole   @default(USER)
   isActive          Boolean      @default(true)
+  emailVerified     Boolean      @default(false)
+  phoneVerified     Boolean      @default(false)
+  lastLoginAt       DateTime?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
   memberships       Membership[]
+  sessions          Session[]
+  resetTokens       PasswordResetToken[]
+  joinRequests      JoinRequest[]
+  obligations       ContributionObligation[]
+  payments          PaymentSubmission[]
+  payoutsReceived   EqubPayout[]
+  eventRsvps        EventRsvp[]
+  supportRequests   SupportRequest[]
+  notifications     Notification[]
+  households        Household[]
+  notificationPref  NotificationPreference?
+  platformTickets   PlatformSupportTicket[]
   auditLogs         AuditLog[]   @relation("AuditActor")
 
   @@index([email])
   @@index([phone])
 }
 
-model Organization {
-  id                String           @id @default(uuid())
-  name              String
-  slug              String           @unique
-  type              OrganizationType
-  description       String?
-  currency          String           @default("ETB")
-  isPublic          Boolean          @default(false)
-  isActive          Boolean          @default(true)
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
+model Session {
+  id          String    @id @default(uuid())
+  userId      String
+  tokenHash   String    @unique
+  userAgent   String?
+  ipAddress   String?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
 
-  memberships       Membership[]
-  auditLogs         AuditLog[]
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id          String    @id @default(uuid())
+  userId      String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+}
+
+model Organization {
+  id                    String                   @id @default(uuid())
+  name                  String
+  slug                  String                   @unique
+  type                  OrganizationType
+  description           String?
+  location              String?
+  contactEmail          String?
+  contactPhone          String?
+  currency              String                   @default("ETB")
+  isPublic              Boolean                  @default(false)
+  isActive              Boolean                  @default(true)
+  contributionAmount    Float?
+  contributionFrequency String?
+  rulesSummary          String?
+  rulesVersion          Int                      @default(1)
+  allowSelfLeave        Boolean                  @default(true)
+  payoutMethod          String                   @default("LOTTERY")
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+
+  memberships           Membership[]
+  invitations           OrganizationInvitation[]
+  joinRequests          JoinRequest[]
+  obligations           ContributionObligation[]
+  payments              PaymentSubmission[]
+  payouts               EqubPayout[]
+  edirEvents            EdirEvent[]
+  supportRequests       SupportRequest[]
+  notifications         Notification[]
+  equbCycles            EqubCycle[]
+  lotteryDraws          EqubLotteryDraw[]
+  households            Household[]
+  ledgerTransactions    LedgerTransaction[]
+  announcements         Announcement[]
+  meetings              MeetingRecord[]
+  paymentIntents        PaymentIntent[]
+  verifications         OrganizationVerification[]
+  auditLogs             AuditLog[]
 
   @@index([type])
   @@index([slug])
+}
+
+model OrganizationInvitation {
+  id              String           @id @default(uuid())
+  organizationId  String
+  code            String           @unique
+  role            OrganizationRole @default(MEMBER)
+  createdById     String
+  maxUses         Int              @default(10)
+  usedCount       Int              @default(0)
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  createdAt       DateTime         @default(now())
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([code])
+}
+
+model JoinRequest {
+  id              String            @id @default(uuid())
+  organizationId  String
+  userId          String
+  message         String?
+  status          JoinRequestStatus @default(PENDING)
+  reviewedById    String?
+  reviewNote      String?
+  createdAt       DateTime          @default(now())
+  reviewedAt      DateTime?
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([userId, status])
 }
 
 model Membership {
@@ -99,4 +266,307 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@index([actorId, createdAt])
+}
+
+model ContributionObligation {
+  id              String             @id @default(uuid())
+  organizationId  String
+  userId          String
+  cycleId         String?
+  cycleLabel      String
+  amount          Float
+  currency        String             @default("ETB")
+  dueDate         DateTime
+  status          ContributionStatus @default(PENDING)
+  notes           String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cycle           EqubCycle?         @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  payments        PaymentSubmission[]
+
+  @@unique([cycleId, userId])
+  @@index([userId, status])
+  @@index([organizationId, dueDate])
+}
+
+model PaymentSubmission {
+  id              String                  @id @default(uuid())
+  organizationId  String
+  userId          String
+  obligationId    String?
+  category        String                  @default("CONTRIBUTION")
+  amount          Float
+  currency        String                  @default("ETB")
+  method          PaymentMethod
+  reference       String
+  evidenceUrl     String?
+  status          ContributionStatus      @default(SUBMITTED)
+  rejectionReason String?
+  receiptNumber   String?                 @unique
+  paidAt          DateTime                @default(now())
+  verifiedAt      DateTime?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  organization    Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  obligation      ContributionObligation? @relation(fields: [obligationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, paidAt])
+  @@index([organizationId, reference])
+}
+
+model EqubPayout {
+  id              String       @id @default(uuid())
+  organizationId  String
+  recipientUserId String
+  cycleNumber     Int
+  position        Int
+  amount          Float
+  currency        String       @default("ETB")
+  scheduledDate   DateTime
+  isPublished     Boolean      @default(false)
+  isReceived      Boolean      @default(false)
+  acknowledgedAt  DateTime?
+  createdAt       DateTime     @default(now())
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recipient       User         @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, isPublished])
+  @@index([recipientUserId])
+}
+
+model EdirEvent {
+  id              String        @id @default(uuid())
+  organizationId  String
+  title           String
+  eventType       EdirEventType
+  description     String
+  eventDate       DateTime
+  location        String?
+  allowRsvp       Boolean       @default(true)
+  isMemberVisible Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rsvps           EventRsvp[]
+
+  @@index([organizationId, eventDate])
+}
+
+model EventRsvp {
+  id        String     @id @default(uuid())
+  eventId   String
+  userId    String
+  status    RsvpStatus
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  event     EdirEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+}
+
+model SupportRequest {
+  id                String                 @id @default(uuid())
+  organizationId    String
+  userId            String
+  category          SupportRequestCategory
+  description       String
+  status            SupportRequestStatus   @default(SUBMITTED)
+  reviewNote        String?
+  distributedAmount Float?
+  distributedAt     DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, organizationId])
+}
+
+model Notification {
+  id             String               @id @default(uuid())
+  userId         String
+  organizationId String?
+  category       NotificationCategory
+  title          String
+  message        String
+  isRead         Boolean              @default(false)
+  createdAt      DateTime             @default(now())
+
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization?        @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model EqubCycle {
+  id                      String                   @id @default(uuid())
+  organizationId          String
+  cycleNumber             Int
+  label                   String
+  dueDate                 DateTime
+  expectedAmountPerMember Float
+  currency                String                   @default("ETB")
+  status                  String                   @default("OPEN")
+  createdAt               DateTime                 @default(now())
+
+  organization            Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  obligations             ContributionObligation[]
+
+  @@unique([organizationId, cycleNumber])
+}
+
+model EqubLotteryDraw {
+  id               String       @id @default(uuid())
+  organizationId   String
+  cycleNumber      Int
+  algorithmVersion String       @default("crypto-uniform-v1")
+  eligibleUserIds  Json
+  winnerUserId     String
+  operatorUserId   String
+  witnesses        Json
+  notes            String?
+  drawnAt          DateTime     @default(now())
+
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, cycleNumber])
+}
+
+model Household {
+  id                    String       @id @default(uuid())
+  organizationId        String
+  headUserId            String
+  householdName         String
+  memberCount           Int          @default(1)
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  createdAt             DateTime     @default(now())
+
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  headUser              User         @relation(fields: [headUserId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model LedgerTransaction {
+  id              String       @id @default(uuid())
+  organizationId  String
+  transactionType String
+  category        String
+  amount          Decimal      @db.Decimal(14, 2)
+  currency        String       @default("ETB")
+  reference       String
+  idempotencyKey  String       @unique
+  description     String
+  createdById     String
+  reversedEntryId String?
+  effectiveDate   DateTime     @default(now())
+  createdAt       DateTime     @default(now())
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, effectiveDate])
+}
+
+model Announcement {
+  id             String       @id @default(uuid())
+  organizationId String
+  title          String
+  body           String
+  audience       String       @default("ALL_MEMBERS")
+  authorId       String
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+model MeetingRecord {
+  id             String       @id @default(uuid())
+  organizationId String
+  title          String
+  agenda         String
+  scheduledAt    DateTime
+  location       String?
+  minutes        String?
+  attendeesCount Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, scheduledAt])
+}
+
+model PaymentIntent {
+  id                String       @id @default(uuid())
+  organizationId    String
+  userId            String
+  obligationId      String?
+  provider          String
+  amount            Decimal      @db.Decimal(14, 2)
+  currency          String       @default("ETB")
+  providerReference String       @unique
+  status            String       @default("INITIATED")
+  checkoutUrl       String
+  lastEventId       String?
+  confirmedAt       DateTime?
+  createdAt         DateTime     @default(now())
+
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, organizationId])
+}
+
+model NotificationPreference {
+  id           String  @id @default(uuid())
+  userId       String  @unique
+  inAppEnabled Boolean @default(true)
+  smsEnabled   Boolean @default(false)
+  emailEnabled Boolean @default(true)
+
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OrganizationVerification {
+  id             String       @id @default(uuid())
+  organizationId String
+  status         String       @default("SUBMITTED")
+  evidenceRef    String?
+  reviewReason   String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+}
+
+model PlatformSupportTicket {
+  id              String   @id @default(uuid())
+  requesterUserId String
+  organizationId  String?
+  category        String
+  priority        String   @default("MEDIUM")
+  subject         String
+  description     String
+  status          String   @default("OPEN")
+  assignedToId    String?
+  resolutionNote  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  requester       User     @relation(fields: [requesterUserId], references: [id], onDelete: Cascade)
+
+  @@index([status, priority])
 }
