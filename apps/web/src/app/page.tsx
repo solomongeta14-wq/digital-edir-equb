@@ -1,16 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import { SYSTEM_MODULES, type SupportedLocale } from '@equb-edir/shared';
+import { SYSTEM_MODULES } from '@equb-edir/shared';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { SystemHealthBanner } from '@/components/SystemHealthBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { useAuth } from '@/context/AuthContext';
 import { getMessages } from '@/lib/i18n';
 
 export default function HomePage() {
-  const [locale, setLocale] = useState<SupportedLocale>('en');
+  const { locale, setLocale } = useAuth();
   const t = getMessages(locale);
 
   return (
