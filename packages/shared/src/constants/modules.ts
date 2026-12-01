@@ -9,7 +9,7 @@ export interface SystemModuleDescriptor {
 export const SYSTEM_MODULES: readonly SystemModuleDescriptor[] = [
   { order: 1, key: 'foundation', name: 'Project Foundation', status: 'active', routePrefix: '/health' },
   { order: 2, key: 'auth', name: 'Authentication & User Management', status: 'active', routePrefix: '/auth' },
-  { order: 3, key: 'organizations', name: 'Organization Management', status: 'planned', routePrefix: '/organizations' },
+  { order: 3, key: 'organizations', name: 'Organization Management', status: 'active', routePrefix: '/organizations' },
   { order: 4, key: 'member-dashboard', name: 'Member Dashboard', status: 'planned', routePrefix: '/member' },
   { order: 5, key: 'equb-admin', name: 'Equb Administration', status: 'planned', routePrefix: '/equb' },
   { order: 6, key: 'edir-admin', name: 'Edir Administration', status: 'planned', routePrefix: '/edir' },
