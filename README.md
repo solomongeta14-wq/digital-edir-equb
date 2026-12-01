@@ -61,7 +61,7 @@ npm test
 2. **Authentication and User Management** *(Active)*
 3. **Organization Management** *(Active)*
 4. **Member Dashboard** *(Active)*
-5. Equb Administration
+5. **Equb Administration** *(Active)*
 6. Edir Administration
 7. Treasurer and Finance
 8. Secretary and Communication
