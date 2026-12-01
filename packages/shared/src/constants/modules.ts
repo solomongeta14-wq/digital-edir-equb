@@ -11,7 +11,7 @@ export const SYSTEM_MODULES: readonly SystemModuleDescriptor[] = [
   { order: 2, key: 'auth', name: 'Authentication & User Management', status: 'active', routePrefix: '/auth' },
   { order: 3, key: 'organizations', name: 'Organization Management', status: 'active', routePrefix: '/organizations' },
   { order: 4, key: 'member-dashboard', name: 'Member Dashboard', status: 'active', routePrefix: '/member' },
-  { order: 5, key: 'equb-admin', name: 'Equb Administration', status: 'planned', routePrefix: '/equb' },
+  { order: 5, key: 'equb-admin', name: 'Equb Administration', status: 'active', routePrefix: '/equb' },
   { order: 6, key: 'edir-admin', name: 'Edir Administration', status: 'planned', routePrefix: '/edir' },
   { order: 7, key: 'treasurer', name: 'Treasurer & Finance', status: 'planned', routePrefix: '/finance' },
   { order: 8, key: 'secretary', name: 'Secretary & Communication', status: 'planned', routePrefix: '/communication' },
