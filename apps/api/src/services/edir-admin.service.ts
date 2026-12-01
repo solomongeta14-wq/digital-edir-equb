@@ -215,14 +215,14 @@ export class EdirAdminService {
     if (!existing || existing.organizationId !== orgId) {
       throw AppError.notFound('Support request not found');
     }
-    if (existing.status !== 'APPROVED') {
-      throw AppError.validation('Support request must be APPROVED before distributing assistance');
-    }
     if (existing.distributedAt) {
       throw new AppError(
         ERROR_CODES.CONFLICT,
         'Assistance has already been distributed for this request',
       );
+    }
+    if (existing.status !== 'APPROVED') {
+      throw AppError.validation('Support request must be APPROVED before distributing assistance');
     }
 
     const updated = await this.edirRepo.markAssistanceDistributed({
