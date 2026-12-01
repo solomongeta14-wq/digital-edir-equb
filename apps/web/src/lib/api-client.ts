@@ -6,19 +6,29 @@ import type {
   AuthTokens,
   AuthUser,
   ChangePasswordInput,
+  ContributionObligationView,
   CreateInvitationInput,
   CreateOrganizationInput,
+  CreateSupportRequestInput,
+  EdirEventView,
+  EqubPayoutView,
   ForgotPasswordInput,
   JoinRequestView,
   LoginInput,
+  MemberDashboardSummary,
+  MemberNotificationView,
   OrganizationDetail,
   OrganizationInvitationView,
   OrganizationMemberView,
   OrganizationSummary,
   PaginationMeta,
+  PaymentReceiptView,
+  PaymentTransactionView,
   RegisterInput,
   ResetPasswordInput,
   ReviewJoinRequestInput,
+  SubmitPaymentEvidenceInput,
+  SupportRequestView,
   SystemHealthStatus,
   SystemModuleDescriptor,
   UpdateMembershipRoleInput,
@@ -351,6 +361,129 @@ export async function reviewJoinRequest(
 
 export async function leaveOrganization(accessToken: string, orgId: string): Promise<void> {
   await apiRequest<{ left: boolean }>(`/organizations/${orgId}/leave`, {
+    method: 'POST',
+    accessToken,
+  });
+}
+
+export async function fetchMemberDashboard(accessToken: string): Promise<MemberDashboardSummary> {
+  return apiRequest<MemberDashboardSummary>('/member/dashboard', { accessToken });
+}
+
+export async function submitPaymentEvidence(
+  accessToken: string,
+  input: SubmitPaymentEvidenceInput,
+): Promise<PaymentTransactionView> {
+  return apiRequest<PaymentTransactionView>('/member/payments', {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchMyPayments(
+  accessToken: string,
+  params?: { organizationId?: string; status?: string },
+): Promise<{ data: PaymentTransactionView[]; meta?: PaginationMeta }> {
+  const qs = new URLSearchParams();
+  if (params?.organizationId) qs.set('organizationId', params.organizationId);
+  if (params?.status) qs.set('status', params.status);
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return apiRequestWithMeta<PaymentTransactionView[]>(`/member/payments${suffix}`, {
+    accessToken,
+  });
+}
+
+export async function fetchPaymentReceipt(
+  accessToken: string,
+  paymentId: string,
+): Promise<PaymentReceiptView> {
+  return apiRequest<PaymentReceiptView>(`/member/payments/${paymentId}/receipt`, { accessToken });
+}
+
+export async function fetchEqubMemberArea(
+  accessToken: string,
+  orgId: string,
+): Promise<{
+  organization: OrganizationDetail;
+  obligations: ContributionObligationView[];
+  publishedPayouts: EqubPayoutView[];
+}> {
+  return apiRequest(`/member/equb/${orgId}`, { accessToken });
+}
+
+export async function acknowledgePayout(
+  accessToken: string,
+  payoutId: string,
+): Promise<EqubPayoutView> {
+  return apiRequest<EqubPayoutView>(`/member/payouts/${payoutId}/acknowledge`, {
+    method: 'POST',
+    accessToken,
+  });
+}
+
+export async function fetchEdirMemberArea(
+  accessToken: string,
+  orgId: string,
+): Promise<{
+  organization: OrganizationDetail;
+  obligations: ContributionObligationView[];
+  events: EdirEventView[];
+  mySupportRequests: SupportRequestView[];
+}> {
+  return apiRequest(`/member/edir/${orgId}`, { accessToken });
+}
+
+export async function rsvpToEvent(
+  accessToken: string,
+  eventId: string,
+  status: 'GOING' | 'VOLUNTEER' | 'NOT_GOING',
+): Promise<void> {
+  await apiRequest<{ updated: boolean }>(`/member/edir/events/${eventId}/rsvp`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify({ status }),
+  });
+}
+
+export async function submitSupportRequest(
+  accessToken: string,
+  orgId: string,
+  input: CreateSupportRequestInput,
+): Promise<SupportRequestView> {
+  return apiRequest<SupportRequestView>(`/member/edir/${orgId}/support-requests`, {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchNotifications(
+  accessToken: string,
+  params?: { category?: string; unreadOnly?: boolean },
+): Promise<{ items: MemberNotificationView[]; unreadCount: number }> {
+  const qs = new URLSearchParams();
+  if (params?.category) qs.set('category', params.category);
+  if (params?.unreadOnly) qs.set('unreadOnly', 'true');
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return apiRequest<{ items: MemberNotificationView[]; unreadCount: number }>(
+    `/member/notifications${suffix}`,
+    { accessToken },
+  );
+}
+
+export async function markNotificationRead(
+  accessToken: string,
+  notificationId: string,
+): Promise<void> {
+  await apiRequest<{ read: boolean }>(`/member/notifications/${notificationId}/read`, {
+    method: 'PATCH',
+    accessToken,
+  });
+}
+
+export async function markAllNotificationsRead(accessToken: string): Promise<void> {
+  await apiRequest<{ readAll: boolean }>('/member/notifications/read-all', {
     method: 'POST',
     accessToken,
   });
