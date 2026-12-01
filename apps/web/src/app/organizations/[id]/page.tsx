@@ -160,6 +160,26 @@ export default function OrganizationDetailPage() {
                   Equb Admin Console
                 </Button>
               ) : null}
+              {user && org.myStatus === 'ACTIVE' && org.type === 'EDIR' && (org.myRole === 'ADMIN' || org.myRole === 'SECRETARY') ? (
+                <Button type="button" onClick={() => router.push(`/edir/${org.id}`)}>
+                  Edir Admin Console
+                </Button>
+              ) : null}
+              {user && org.myStatus === 'ACTIVE' && (org.myRole === 'ADMIN' || org.myRole === 'TREASURER') ? (
+                <>
+                  <Button type="button" variant="secondary" onClick={() => router.push(`/finance/${org.id}`)}>
+                    Ledger
+                  </Button>
+                  <Button type="button" variant="secondary" onClick={() => router.push(`/reports/${org.id}`)}>
+                    Reports
+                  </Button>
+                </>
+              ) : null}
+              {user && org.myStatus === 'ACTIVE' ? (
+                <Button type="button" variant="secondary" onClick={() => router.push(`/communication/${org.id}`)}>
+                  Notices & Meetings
+                </Button>
+              ) : null}
               {user && org.myStatus === 'ACTIVE' && org.allowSelfLeave ? (
                 <Button type="button" variant="secondary" onClick={() => void handleLeave()}>
                   Leave Organization
