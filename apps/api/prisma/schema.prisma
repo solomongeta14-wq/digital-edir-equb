@@ -117,6 +117,9 @@ model User {
   eventRsvps        EventRsvp[]
   supportRequests   SupportRequest[]
   notifications     Notification[]
+  households        Household[]
+  notificationPref  NotificationPreference?
+  platformTickets   PlatformSupportTicket[]
   auditLogs         AuditLog[]   @relation("AuditActor")
 
   @@index([email])
@@ -184,6 +187,12 @@ model Organization {
   notifications         Notification[]
   equbCycles            EqubCycle[]
   lotteryDraws          EqubLotteryDraw[]
+  households            Household[]
+  ledgerTransactions    LedgerTransaction[]
+  announcements         Announcement[]
+  meetings              MeetingRecord[]
+  paymentIntents        PaymentIntent[]
+  verifications         OrganizationVerification[]
   auditLogs             AuditLog[]
 
   @@index([type])
@@ -364,14 +373,17 @@ model EventRsvp {
 }
 
 model SupportRequest {
-  id             String                 @id @default(uuid())
-  organizationId String
-  userId         String
-  category       SupportRequestCategory
-  description    String
-  status         SupportRequestStatus   @default(SUBMITTED)
-  createdAt      DateTime               @default(now())
-  updatedAt      DateTime               @updatedAt
+  id                String                 @id @default(uuid())
+  organizationId    String
+  userId            String
+  category          SupportRequestCategory
+  description       String
+  status            SupportRequestStatus   @default(SUBMITTED)
+  reviewNote        String?
+  distributedAmount Float?
+  distributedAt     DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
 
   organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -427,4 +439,134 @@ model EqubLotteryDraw {
   organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, cycleNumber])
+}
+
+model Household {
+  id                    String       @id @default(uuid())
+  organizationId        String
+  headUserId            String
+  householdName         String
+  memberCount           Int          @default(1)
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  createdAt             DateTime     @default(now())
+
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  headUser              User         @relation(fields: [headUserId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model LedgerTransaction {
+  id              String       @id @default(uuid())
+  organizationId  String
+  transactionType String
+  category        String
+  amount          Decimal      @db.Decimal(14, 2)
+  currency        String       @default("ETB")
+  reference       String
+  idempotencyKey  String       @unique
+  description     String
+  createdById     String
+  reversedEntryId String?
+  effectiveDate   DateTime     @default(now())
+  createdAt       DateTime     @default(now())
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, effectiveDate])
+}
+
+model Announcement {
+  id             String       @id @default(uuid())
+  organizationId String
+  title          String
+  body           String
+  audience       String       @default("ALL_MEMBERS")
+  authorId       String
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+model MeetingRecord {
+  id             String       @id @default(uuid())
+  organizationId String
+  title          String
+  agenda         String
+  scheduledAt    DateTime
+  location       String?
+  minutes        String?
+  attendeesCount Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, scheduledAt])
+}
+
+model PaymentIntent {
+  id                String       @id @default(uuid())
+  organizationId    String
+  userId            String
+  obligationId      String?
+  provider          String
+  amount            Decimal      @db.Decimal(14, 2)
+  currency          String       @default("ETB")
+  providerReference String       @unique
+  status            String       @default("INITIATED")
+  checkoutUrl       String
+  lastEventId       String?
+  confirmedAt       DateTime?
+  createdAt         DateTime     @default(now())
+
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, organizationId])
+}
+
+model NotificationPreference {
+  id           String  @id @default(uuid())
+  userId       String  @unique
+  inAppEnabled Boolean @default(true)
+  smsEnabled   Boolean @default(false)
+  emailEnabled Boolean @default(true)
+
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OrganizationVerification {
+  id             String       @id @default(uuid())
+  organizationId String
+  status         String       @default("SUBMITTED")
+  evidenceRef    String?
+  reviewReason   String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+}
+
+model PlatformSupportTicket {
+  id              String   @id @default(uuid())
+  requesterUserId String
+  organizationId  String?
+  category        String
+  priority        String   @default("MEDIUM")
+  subject         String
+  description     String
+  status          String   @default("OPEN")
+  assignedToId    String?
+  resolutionNote  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  requester       User     @relation(fields: [requesterUserId], references: [id], onDelete: Cascade)
+
+  @@index([status, priority])
 }
