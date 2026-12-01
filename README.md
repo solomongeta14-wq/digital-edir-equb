@@ -58,7 +58,7 @@ npm test
 ## Development Roadmap (12 Modules)
 
 1. **Project Foundation** *(Active)*
-2. Authentication and User Management
+2. **Authentication and User Management** *(Active)*
 3. Organization Management
 4. Member Dashboard
 5. Equb Administration
