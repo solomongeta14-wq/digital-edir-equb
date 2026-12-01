@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SystemRole {
+  USER
+  SUPER_ADMIN
+}
+
+enum OrganizationType {
+  EQUB
+  EDIR
+}
+
+enum OrganizationRole {
+  ADMIN
+  TREASURER
+  SECRETARY
+  MEMBER
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  LEFT
+}
+
+model User {
+  id                String       @id @default(uuid())
+  email             String?      @unique
+  phone             String?      @unique
+  fullName          String
+  preferredLocale   String       @default("en")
+  systemRole        SystemRole   @default(USER)
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  memberships       Membership[]
+  auditLogs         AuditLog[]   @relation("AuditActor")
+
+  @@index([email])
+  @@index([phone])
+}
+
+model Organization {
+  id                String           @id @default(uuid())
+  name              String
+  slug              String           @unique
+  type              OrganizationType
+  description       String?
+  currency          String           @default("ETB")
+  isPublic          Boolean          @default(false)
+  isActive          Boolean          @default(true)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  memberships       Membership[]
+  auditLogs         AuditLog[]
+
+  @@index([type])
+  @@index([slug])
+}
+
+model Membership {
+  id                String           @id @default(uuid())
+  userId            String
+  organizationId    String
+  role              OrganizationRole @default(MEMBER)
+  status            MembershipStatus @default(PENDING)
+  joinedAt          DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization      Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId, status])
+}
+
+model AuditLog {
+  id                String       @id @default(uuid())
+  actorId           String?
+  organizationId    String?
+  action            String
+  entityType        String
+  entityId          String?
+  metadata          Json?
+  createdAt         DateTime     @default(now())
+
+  actor             User?         @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  organization      Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([actorId, createdAt])
+}
