@@ -28,6 +28,8 @@ export interface FoundationMessages {
   profileTitle: string;
   sessionsTitle: string;
   adminUsersTitle: string;
+  navOrganizations: string;
+  organizationsTitle: string;
 }
 
 const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
@@ -60,6 +62,8 @@ const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
     profileTitle: 'Profile & Security Settings',
     sessionsTitle: 'Active Sessions',
     adminUsersTitle: 'User Directory (Super Admin)',
+    navOrganizations: 'Organizations',
+    organizationsTitle: 'Equb & Edir Organizations',
   },
   am: {
     brandName: 'ዲጂታል እቁብ እና እድር',
@@ -90,6 +94,8 @@ const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
     profileTitle: 'የግል መገለጫ እና ደህንነት',
     sessionsTitle: 'ንቁ መግቢያዎች',
     adminUsersTitle: 'የተጠቃሚዎች ዝርዝር',
+    navOrganizations: 'ማህበራት',
+    organizationsTitle: 'የእቁብ እና የእድር ማህበራት',
   },
 };
 
