@@ -62,10 +62,10 @@ npm test
 3. **Organization Management** *(Active)*
 4. **Member Dashboard** *(Active)*
 5. **Equb Administration** *(Active)*
-6. Edir Administration
-7. Treasurer and Finance
-8. Secretary and Communication
-9. Notifications and Payment Integration
-10. Reports and Analytics
-11. Super Admin Dashboard
-12. Testing and Deployment
+6. **Edir Administration** *(Active)*
+7. **Treasurer and Finance** *(Active)*
+8. **Secretary and Communication** *(Active)*
+9. **Notifications and Payment Integration** *(Active)*
+10. **Reports and Analytics** *(Active)*
+11. **Super Admin Dashboard** *(Active)*
+12. **Testing and Deployment** *(Active)*
