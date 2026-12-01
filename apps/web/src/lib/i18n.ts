@@ -30,6 +30,10 @@ export interface FoundationMessages {
   adminUsersTitle: string;
   navOrganizations: string;
   organizationsTitle: string;
+  navDashboard: string;
+  dashboardTitle: string;
+  paymentsTitle: string;
+  notificationsTitle: string;
 }
 
 const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
@@ -64,6 +68,10 @@ const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
     adminUsersTitle: 'User Directory (Super Admin)',
     navOrganizations: 'Organizations',
     organizationsTitle: 'Equb & Edir Organizations',
+    navDashboard: 'Dashboard',
+    dashboardTitle: 'Member Dashboard',
+    paymentsTitle: 'Payments & Receipts',
+    notificationsTitle: 'Notification Center',
   },
   am: {
     brandName: 'ዲጂታል እቁብ እና እድር',
@@ -96,6 +104,10 @@ const DICTIONARY: Record<SupportedLocale, FoundationMessages> = {
     adminUsersTitle: 'የተጠቃሚዎች ዝርዝር',
     navOrganizations: 'ማህበራት',
     organizationsTitle: 'የእቁብ እና የእድር ማህበራት',
+    navDashboard: 'ዳሽቦርድ',
+    dashboardTitle: 'የአባል ዳሽቦርድ',
+    paymentsTitle: 'ክፍያዎች እና ደረሰኞች',
+    notificationsTitle: 'ማሳወቂያዎች',
   },
 };
 
