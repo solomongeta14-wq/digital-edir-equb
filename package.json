@@ -14,7 +14,7 @@
     "build": "npm run build --workspace=@equb-edir/shared && npm run build --workspace=@equb-edir/api && npm run build --workspace=@equb-edir/web",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build --workspace=@equb-edir/shared && npm run typecheck --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,css}\"",
     "db:generate": "npm run db:generate --workspace=@equb-edir/api",
