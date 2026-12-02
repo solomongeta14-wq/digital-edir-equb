@@ -9,6 +9,12 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://equb_user:equb_password@localhost:5432/equb_edir_db?schema=public
+      JWT_ACCESS_SECRET: ci-access-secret-minimum-32-characters-long
+      JWT_REFRESH_SECRET: ci-refresh-secret-minimum-32-characters-long
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,6 +23,6 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run db:generate
-      - run: npm run typecheck
       - run: npm run build
+      - run: npm run typecheck
       - run: npm test
